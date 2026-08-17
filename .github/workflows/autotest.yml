@@ -131,7 +131,11 @@ jobs:
     - name: Set GO_VERSION_TAG env
       run: echo GO_VERSION_TAG=$(basename ${{ matrix.goversion }}) >> ${GITHUB_ENV}
     - name: Generate go.mod
-      run: go mod init localtest
+      # comment on the go directive to make sure it's not parsed as part of the version
+      run: |
+        go mod init localtest
+        sed -i -e 's|^go .*|& // latest we support|' go.mod
+        cat go.mod
     - name: Run go-release-action on test code
       uses: ./
       with:
